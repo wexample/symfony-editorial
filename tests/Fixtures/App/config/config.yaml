@@ -1,0 +1,15 @@
+services:
+  _defaults:
+    public: true
+  test.article_repository:
+    alias: Wexample\SymfonyEditorial\Repository\ArticleRepository
+  test.section_repository:
+    alias: Wexample\SymfonyEditorial\Repository\SectionRepository
+  test.tag_repository:
+    alias: Wexample\SymfonyEditorial\Repository\TagRepository
+  test.dossier_repository:
+    alias: Wexample\SymfonyEditorial\Repository\DossierRepository
+  test.dossier_service:
+    alias: Wexample\SymfonyEditorial\Service\DossierService
+  test.person_repository:
+    alias: Wexample\SymfonyPerson\Repository\PersonRepository
