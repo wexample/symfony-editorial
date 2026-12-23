@@ -10,6 +10,8 @@
 | `Tag` | A word articles of any section share, with a description — what a profile's readers will find. Its `family` sets apart those listed on their own — `profile` for the readers an article is written for; null for a plain subject. |
 | `ArticleCollection` | Something written too (`AbstractWritingEntity`: its title and its editorial in markdown), gathering articles around one question, whatever their section, through `ArticleCollectionItem`. A series is a collection whose articles are episodes read in their order (`ordered`). Published on its own: a published collection still shows only the published ones of its articles. |
 
+Articles and collections carry symfony-seo's fields too (`SeoEntityTrait`, `SeoImageEntityTrait`): a title and a description for search results, a picture for shared links, each an override of the page's own.
+
 Every entity with an address is created with its slug, which symfony-content's `SlugService` makes unique:
 
 ```php

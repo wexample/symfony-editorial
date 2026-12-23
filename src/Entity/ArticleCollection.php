@@ -15,6 +15,10 @@ use Wexample\SymfonyContent\Interface\SluggedEntityInterface;
 use Wexample\SymfonyEditorial\Helper\PositionHelper;
 use Wexample\SymfonyEditorial\Repository\ArticleCollectionRepository;
 use Wexample\SymfonyMedia\Entity\Media;
+use Wexample\SymfonySeo\Entity\Traits\SeoEntityTrait;
+use Wexample\SymfonySeo\Entity\Traits\SeoImageEntityTrait;
+use Wexample\SymfonySeo\Interface\SeoEntityInterface;
+use Wexample\SymfonySeo\Interface\SeoImageEntityInterface;
 
 /**
  * Articles gathered around one question — « Steer or endure? » —, whatever
@@ -27,9 +31,11 @@ use Wexample\SymfonyMedia\Entity\Media;
 #[ORM\Entity(repositoryClass: ArticleCollectionRepository::class)]
 #[ORM\Table(name: 'editorial_article_collection')]
 #[ORM\Index(columns: ['date_published'])]
-class ArticleCollection extends AbstractWritingEntity implements PublishableEntityInterface, SluggedEntityInterface, Stringable
+class ArticleCollection extends AbstractWritingEntity implements PublishableEntityInterface, SeoEntityInterface, SeoImageEntityInterface, SluggedEntityInterface, Stringable
 {
     use PublishableEntityTrait;
+    use SeoEntityTrait;
+    use SeoImageEntityTrait;
     use SluggedEntityTrait;
 
     /** The few lines under the title. */

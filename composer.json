@@ -25,7 +25,8 @@
     "doctrine/orm": "^3.0",
     "wexample/symfony-content": ">=6.0.0",
     "wexample/symfony-helpers": ">=20.0.0",
-    "wexample/symfony-media": ">=9.0.0"
+    "wexample/symfony-media": ">=9.0.0",
+    "wexample/symfony-seo": ">=17.0.0"
   },
   "require-dev": {
     "phpunit/phpunit": "^13",

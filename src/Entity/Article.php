@@ -16,6 +16,10 @@ use Wexample\SymfonyEditorial\Helper\PositionHelper;
 use Wexample\SymfonyEditorial\Repository\ArticleRepository;
 use Wexample\SymfonyHelpers\Entity\Interfaces\UserEntityInterface;
 use Wexample\SymfonyMedia\Entity\Media;
+use Wexample\SymfonySeo\Entity\Traits\SeoEntityTrait;
+use Wexample\SymfonySeo\Entity\Traits\SeoImageEntityTrait;
+use Wexample\SymfonySeo\Interface\SeoEntityInterface;
+use Wexample\SymfonySeo\Interface\SeoImageEntityInterface;
 
 /**
  * A text a media publishes: its title, the few lines introducing it, its body
@@ -25,9 +29,11 @@ use Wexample\SymfonyMedia\Entity\Media;
 #[ORM\Entity(repositoryClass: ArticleRepository::class)]
 #[ORM\Table(name: 'editorial_article')]
 #[ORM\Index(columns: ['date_published'])]
-class Article extends AbstractWritingEntity implements PublishableEntityInterface, SluggedEntityInterface, Stringable
+class Article extends AbstractWritingEntity implements PublishableEntityInterface, SeoEntityInterface, SeoImageEntityInterface, SluggedEntityInterface, Stringable
 {
     use PublishableEntityTrait;
+    use SeoEntityTrait;
+    use SeoImageEntityTrait;
     use SluggedEntityTrait;
 
     /** The few lines under the title, which the lists show too. */

@@ -3,6 +3,7 @@
 namespace Wexample\SymfonyEditorial\Tests\Integration;
 
 use Wexample\SymfonyEditorial\Tests\Fixtures\App\Entity\Member;
+use Wexample\SymfonyMedia\Entity\Media;
 
 /**
  * Two sections, a subject tag and a profile tag, one author.
@@ -99,6 +100,23 @@ class ArticleRepositoryTest extends AbstractEditorialTestCase
     private function names(array $members): array
     {
         return array_map(static fn (Member $member): string => $member->getName(), $members);
+    }
+
+    public function testItsSeoWordsAndPictureAreKept(): void
+    {
+        $picture = (new Media('cover-share.png'))->setMimeType('image/png');
+        $this->entityManager->persist($picture);
+        $this->article('Shared')
+            ->setSeoTitle('Piloter ou subir ?')
+            ->setSeoDescription('Les arbitrages avant de déployer l’IA.')
+            ->setSeoImage($picture);
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $article = $this->articles->findOneBySlug('shared');
+        $this->assertSame('Piloter ou subir ?', $article->getSeoTitle());
+        $this->assertSame('Les arbitrages avant de déployer l’IA.', $article->getSeoDescription());
+        $this->assertInstanceOf(Media::class, $article->getSeoImage());
     }
 
     public function testAnArticleIsFoundByItsAddressAndOnlyPublishedOnesAreListed(): void
