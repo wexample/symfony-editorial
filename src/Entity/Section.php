@@ -11,6 +11,8 @@ use Wexample\SymfonyEditorial\Repository\SectionRepository;
 use Wexample\SymfonyHelpers\Entity\AbstractEntity;
 use Wexample\SymfonyHelpers\Entity\Traits\HasDescriptionTrait;
 use Wexample\SymfonyHelpers\Entity\Traits\HasTitleTrait;
+use Wexample\SymfonyTranslations\Attribute\Translatable;
+use Wexample\SymfonyTranslations\Attribute\TranslatableSlug;
 
 /**
  * One of the few subjects a media is organised by — AI, SEO, project
@@ -19,6 +21,8 @@ use Wexample\SymfonyHelpers\Entity\Traits\HasTitleTrait;
  */
 #[ORM\Entity(repositoryClass: SectionRepository::class)]
 #[ORM\Table(name: 'editorial_section')]
+#[Translatable(fields: ['title', 'description'])]
+#[TranslatableSlug(field: 'slug', from: 'title')]
 class Section extends AbstractEntity implements SluggedEntityInterface, Stringable
 {
     use HasDescriptionTrait;

@@ -20,6 +20,9 @@ use Wexample\SymfonySeo\Entity\Traits\SeoEntityTrait;
 use Wexample\SymfonySeo\Entity\Traits\SeoImageEntityTrait;
 use Wexample\SymfonySeo\Interface\SeoEntityInterface;
 use Wexample\SymfonySeo\Interface\SeoImageEntityInterface;
+use Wexample\SymfonyTranslations\Attribute\Translatable;
+use Wexample\SymfonyTranslations\Attribute\TranslatableSlug;
+use Wexample\SymfonyTranslations\Interface\TranslationReadinessInterface;
 
 /**
  * A text a media publishes: its title, the few lines introducing it, its body
@@ -29,7 +32,9 @@ use Wexample\SymfonySeo\Interface\SeoImageEntityInterface;
 #[ORM\Entity(repositoryClass: ArticleRepository::class)]
 #[ORM\Table(name: 'editorial_article')]
 #[ORM\Index(columns: ['date_published'])]
-class Article extends AbstractWritingEntity implements PublishableEntityInterface, SeoEntityInterface, SeoImageEntityInterface, SluggedEntityInterface, Stringable
+#[Translatable(fields: ['title', 'summary', 'body', 'seoTitle', 'seoDescription'])]
+#[TranslatableSlug(field: 'slug', from: 'title')]
+class Article extends AbstractWritingEntity implements PublishableEntityInterface, SeoEntityInterface, SeoImageEntityInterface, SluggedEntityInterface, Stringable, TranslationReadinessInterface
 {
     use PublishableEntityTrait;
     use SeoEntityTrait;
@@ -73,6 +78,12 @@ class Article extends AbstractWritingEntity implements PublishableEntityInterfac
     public function __toString(): string
     {
         return (string) $this->title;
+    }
+
+    /** Read in other languages once it is published: a draft is not worth an engine's work. */
+    public function isReadyForTranslation(): bool
+    {
+        return $this->isPublished();
     }
 
     public function getSummary(): ?string

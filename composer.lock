@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "11a78ab247643273b93f00d998ae4ed3",
+    "content-hash": "41798934588fcdafbd441a8f7a3d9a10",
     "packages": [
         {
             "name": "damienharper/auditor",
@@ -10520,12 +10520,13 @@
             "dist": {
                 "type": "path",
                 "url": "../symfony-translations",
-                "reference": "609b262c8e4933757efc6d783d71073e6d61e07b"
+                "reference": "ad25d4b27a795ab18c5a749e17593df451ea59aa"
             },
             "require": {
                 "php": ">=8.5",
                 "symfony/intl": ">=6.2",
                 "symfony/serializer": ">=6.2",
+                "symfony/string": ">=6.2",
                 "symfony/translation": ">=6.2",
                 "syrtis/php-client": ">=7.0.0",
                 "wexample/php-helpers": ">=8.1.0",

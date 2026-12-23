@@ -11,6 +11,8 @@ use Wexample\SymfonyEditorial\Repository\TagRepository;
 use Wexample\SymfonyHelpers\Entity\AbstractEntity;
 use Wexample\SymfonyHelpers\Entity\Traits\HasDescriptionTrait;
 use Wexample\SymfonyHelpers\Entity\Traits\HasTitleTrait;
+use Wexample\SymfonyTranslations\Attribute\Translatable;
+use Wexample\SymfonyTranslations\Attribute\TranslatableSlug;
 
 /**
  * A word articles of any section share: a subject (`AI Act`), or who they are
@@ -19,6 +21,8 @@ use Wexample\SymfonyHelpers\Entity\Traits\HasTitleTrait;
 #[ORM\Entity(repositoryClass: TagRepository::class)]
 #[ORM\Table(name: 'editorial_tag')]
 #[ORM\Index(columns: ['family'])]
+#[Translatable(fields: ['title', 'description'])]
+#[TranslatableSlug(field: 'slug', from: 'title')]
 class Tag extends AbstractEntity implements SluggedEntityInterface, Stringable
 {
     use HasDescriptionTrait;
