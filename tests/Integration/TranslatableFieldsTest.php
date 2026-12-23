@@ -5,6 +5,8 @@ namespace Wexample\SymfonyEditorial\Tests\Integration;
 use ReflectionClass;
 use Wexample\SymfonyEditorial\Entity\Article;
 use Wexample\SymfonyEditorial\Entity\ArticleCollection;
+use Wexample\SymfonyEditorial\Entity\Newsletter;
+use Wexample\SymfonyEditorial\Entity\Page;
 use Wexample\SymfonyEditorial\Entity\Section;
 use Wexample\SymfonyEditorial\Entity\Tag;
 use Wexample\SymfonyTranslations\Attribute\Translatable;
@@ -18,7 +20,7 @@ class TranslatableFieldsTest extends AbstractEditorialTestCase
 {
     public function testTheFieldsNamedAreMapped(): void
     {
-        foreach ([Article::class, ArticleCollection::class, Section::class, Tag::class] as $className) {
+        foreach ([Article::class, ArticleCollection::class, Newsletter::class, Page::class, Section::class, Tag::class] as $className) {
             $reflection = new ReflectionClass($className);
             $fields = $this->entityManager->getClassMetadata($className)->getFieldNames();
             $slug = $reflection->getAttributes(TranslatableSlug::class)[0]->newInstance();

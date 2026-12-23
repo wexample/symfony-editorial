@@ -1,4 +1,4 @@
-`wexample/symfony-editorial` is what a media publishes, as entities of its own: articles, the sections and tags they are filed under, the collections and series gathering them. What any written content shares — its publication date, its address — is `wexample/symfony-content`'s; its pictures are `wexample/symfony-media`'s; its authors are the application's users. Installing it creates its tables (`editorial_*`): an application that only wants a publication date on an entity of its own installs symfony-content alone.
+`wexample/symfony-editorial` is what a media publishes, as entities of its own: articles, the sections and tags they are filed under, the collections and series gathering them, the pages it keeps besides, the issues of its newsletter. What any written content shares — its publication date, its address — is `wexample/symfony-content`'s; its pictures are `wexample/symfony-media`'s; its authors are the application's users. Installing it creates its tables (`editorial_*`): an application that only wants a publication date on an entity of its own installs symfony-content alone.
 
 ## The entities
 
@@ -10,7 +10,12 @@
 | `Tag` | A word articles of any section share, with a description — what a profile's readers will find. Its `family` sets apart those listed on their own — `profile` for the readers an article is written for; null for a plain subject. |
 | `ArticleCollection` | Something written too (`AbstractWritingEntity`: its title and its editorial in markdown), gathering articles around one question, whatever their section, through `ArticleCollectionItem`. A series is a collection whose articles are episodes read in their order (`ordered`). Published on its own: a published collection still shows only the published ones of its articles. |
 
-Articles and collections carry symfony-seo's fields too (`SeoEntityTrait`, `SeoImageEntityTrait`): a title and a description for search results, a picture for shared links, each an override of the page's own.
+| `Page` | Something written too, kept besides the articles — a legal notice, an editorial line, an offer —: filed under nothing, signed by nobody, published and at an address like them. |
+| `Newsletter` | An issue of the newsletter, kept to be read on the site once sent: its subject as its title, its preheader as its summary, its text in markdown, published at the date it was sent — the archive is `findPublished()`, the latest first. Sending it is the mailing tool's business. |
+
+Every one of them is read in the reader's language (symfony-translations' `#[Translatable]`), its slug with it (`#[TranslatableSlug]`); what is published only once it is.
+
+Articles, collections and pages carry symfony-seo's fields too (`SeoEntityTrait`, `SeoImageEntityTrait`): a title and a description for search results, a picture for shared links, each an override of the page's own.
 
 Every entity with an address is created with its slug, which symfony-content's `SlugService` makes unique:
 
