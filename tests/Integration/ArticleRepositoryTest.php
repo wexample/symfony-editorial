@@ -2,6 +2,8 @@
 
 namespace Wexample\SymfonyEditorial\Tests\Integration;
 
+use Wexample\SymfonyEditorial\Tests\Fixtures\App\Entity\Member;
+
 /**
  * Two sections, a subject tag and a profile tag, one author.
  */
@@ -37,17 +39,66 @@ class ArticleRepositoryTest extends AbstractEditorialTestCase
 
     public function testTheArticlesOfAnAuthor(): void
     {
-        $people = self::getContainer()->get('test.person_repository');
-        $carole = $people->saveNewPerson('Carole Lavocat', 'carole-lavocat');
-        $guest = $people->saveNewPerson('A Guest', 'a-guest');
+        [$carole, $guest] = $this->members('Carole', 'Guest');
+        $byline = self::getContainer()->get('test.article_service');
 
-        $this->article('Hers', '2026-04-01 09:00:00')->addAuthor($carole);
-        $this->article('Shared', '2026-03-01 09:00:00')->addAuthor($carole)->addAuthor($guest);
-        $this->article('Hers unpublished', null)->addAuthor($carole);
+        $byline->addAuthor($this->article('Hers', '2026-04-01 09:00:00'), $carole);
+        $shared = $this->article('Shared', '2026-03-01 09:00:00');
+        $byline->addAuthor($shared, $carole);
+        $byline->addAuthor($shared, $guest);
+        $byline->addAuthor($this->article('Hers unpublished', null), $carole);
         $this->entityManager->flush();
 
         $this->assertSame(['Hers', 'Shared'], $this->titles($this->articles->findPublishedByAuthor($carole)));
         $this->assertSame(['Shared'], $this->titles($this->articles->findPublishedByAuthor($guest)));
+    }
+
+    public function testTheBylineKeepsItsOrder(): void
+    {
+        [$carole, $lionel, $guest] = $this->members('Carole', 'Lionel', 'Guest');
+        $byline = self::getContainer()->get('test.article_service');
+        $article = $this->article('Signed');
+
+        $byline->addAuthor($article, $carole);
+        $byline->addAuthor($article, $lionel);
+        $byline->addAuthor($article, $guest, position: 1);
+        $this->assertSame(['Guest', 'Carole', 'Lionel'], $this->names($article->getAuthors()));
+
+        // Signing twice moves, never doubles.
+        $byline->addAuthor($article, $carole, position: 3);
+        $this->assertSame(['Guest', 'Lionel', 'Carole'], $this->names($article->getAuthors()));
+
+        $byline->removeAuthor($article, $guest);
+        $this->assertSame(['Lionel', 'Carole'], $this->names($article->getAuthors()));
+        // Numbered again without a gap, whatever order the collection holds them in.
+        $positions = array_map(static fn ($authorship): int => $authorship->getPosition(), $article->getAuthorships()->toArray());
+        sort($positions);
+        $this->assertSame([1, 2], $positions);
+
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+        $this->assertSame(['Lionel', 'Carole'], $this->names($this->articles->findOneBySlug('signed')->getAuthors()));
+    }
+
+    /**
+     * @return list<Member>
+     */
+    private function members(string ...$names): array
+    {
+        $members = array_map(static fn (string $name): Member => new Member($name), $names);
+        array_walk($members, $this->entityManager->persist(...));
+
+        return $members;
+    }
+
+    /**
+     * @param Member[] $members
+     *
+     * @return string[]
+     */
+    private function names(array $members): array
+    {
+        return array_map(static fn (Member $member): string => $member->getName(), $members);
     }
 
     public function testAnArticleIsFoundByItsAddressAndOnlyPublishedOnesAreListed(): void

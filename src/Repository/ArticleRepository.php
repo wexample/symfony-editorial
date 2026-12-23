@@ -10,8 +10,8 @@ use Wexample\SymfonyEditorial\Entity\Article;
 use Wexample\SymfonyEditorial\Entity\Section;
 use Wexample\SymfonyEditorial\Entity\Tag;
 use Wexample\SymfonyEditorial\Entity\Traits\Manipulator\ArticleEntityManipulatorTrait;
+use Wexample\SymfonyHelpers\Entity\Interfaces\UserEntityInterface;
 use Wexample\SymfonyHelpers\Repository\AbstractRepository;
-use Wexample\SymfonyPerson\Entity\Person;
 
 /**
  * @method Article|null find($id, $lockMode = null, $lockVersion = null)
@@ -73,12 +73,13 @@ class ArticleRepository extends AbstractRepository implements SluggedRepositoryI
      * @return list<Article> the published articles of an author, the latest first
      */
     public function findPublishedByAuthor(
-        Person $author,
+        UserEntityInterface $author,
         ?int $limit = null,
         int $offset = 0
     ): array {
         return $this->createPublishedQueryBuilder()
-            ->andWhere(':author MEMBER OF article.authors')
+            ->innerJoin('article.authorships', 'authorship')
+            ->andWhere('authorship.user = :author')
             ->setParameter('author', $author->getId(), 'uuid')
             ->setFirstResult($offset)
             ->setMaxResults($limit)

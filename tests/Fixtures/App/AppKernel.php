@@ -5,7 +5,6 @@ namespace Wexample\SymfonyEditorial\Tests\Fixtures\App;
 use Wexample\SymfonyContent\WexampleSymfonyContentBundle;
 use Wexample\SymfonyEditorial\WexampleSymfonyEditorialBundle;
 use Wexample\SymfonyMedia\WexampleSymfonyMediaBundle;
-use Wexample\SymfonyPerson\WexampleSymfonyPersonBundle;
 use Wexample\SymfonyTesting\Tests\Fixtures\AbstractFixtureKernel;
 
 class AppKernel extends AbstractFixtureKernel
@@ -20,7 +19,6 @@ class AppKernel extends AbstractFixtureKernel
         return [
             new WexampleSymfonyContentBundle(),
             new WexampleSymfonyMediaBundle(),
-            new WexampleSymfonyPersonBundle(),
             new WexampleSymfonyEditorialBundle(),
         ];
     }

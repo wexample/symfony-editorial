@@ -13,11 +13,12 @@ use Wexample\SymfonyContent\Entity\Traits\SluggedEntityTrait;
 use Wexample\SymfonyContent\Interface\PublishableEntityInterface;
 use Wexample\SymfonyContent\Interface\SluggedEntityInterface;
 use Wexample\SymfonyEditorial\Repository\ArticleRepository;
+use Wexample\SymfonyEditorial\Helper\PositionHelper;
 use Wexample\SymfonyHelpers\Entity\AbstractEntity;
+use Wexample\SymfonyHelpers\Entity\Interfaces\UserEntityInterface;
 use Wexample\SymfonyHelpers\Entity\Traits\HasDateCreatedTrait;
 use Wexample\SymfonyHelpers\Entity\Traits\HasTitleTrait;
 use Wexample\SymfonyMedia\Entity\Media;
-use Wexample\SymfonyPerson\Entity\Person;
 
 /**
  * A text a media publishes: its title, the few lines introducing it, its body
@@ -63,10 +64,10 @@ class Article extends AbstractEntity implements PublishableEntityInterface, Slug
     #[ORM\JoinTable(name: 'editorial_article_tag')]
     protected Collection $tags;
 
-    /** @var Collection<int, Person> Who wrote it, as its byline names them. */
-    #[ORM\ManyToMany(targetEntity: Person::class)]
-    #[ORM\JoinTable(name: 'editorial_article_author')]
-    protected Collection $authors;
+    /** @var Collection<int, ArticleAuthor> Who signed it, in the order of its byline. */
+    #[ORM\OneToMany(targetEntity: ArticleAuthor::class, mappedBy: 'article', cascade: ['persist'], orphanRemoval: true)]
+    #[ORM\OrderBy(['position' => 'ASC'])]
+    protected Collection $authorships;
 
     public function __construct(
         string $title,
@@ -77,7 +78,7 @@ class Article extends AbstractEntity implements PublishableEntityInterface, Slug
         $this->setTitle($title);
         $this->slug = $slug;
         $this->tags = new ArrayCollection();
-        $this->authors = new ArrayCollection();
+        $this->authorships = new ArrayCollection();
         $this->setDateCreatedNow();
     }
 
@@ -171,26 +172,36 @@ class Article extends AbstractEntity implements PublishableEntityInterface, Slug
     }
 
     /**
-     * @return Collection<int, Person>
+     * Its byline as kept; ArticleService adds and removes authors.
+     *
+     * @return Collection<int, ArticleAuthor>
      */
-    public function getAuthors(): Collection
+    public function getAuthorships(): Collection
     {
-        return $this->authors;
+        return $this->authorships;
     }
 
-    public function addAuthor(Person $author): static
+    /**
+     * Who signed it, in the order of its byline.
+     *
+     * @return list<UserEntityInterface>
+     */
+    public function getAuthors(): array
     {
-        if (! $this->authors->contains($author)) {
-            $this->authors->add($author);
+        return array_map(
+            static fn (ArticleAuthor $authorship): UserEntityInterface => $authorship->getUser(),
+            PositionHelper::inOrder($this->authorships)
+        );
+    }
+
+    public function findAuthorship(UserEntityInterface $user): ?ArticleAuthor
+    {
+        foreach ($this->authorships as $authorship) {
+            if ($authorship->getUser() === $user) {
+                return $authorship;
+            }
         }
 
-        return $this;
-    }
-
-    public function removeAuthor(Person $author): static
-    {
-        $this->authors->removeElement($author);
-
-        return $this;
+        return null;
     }
 }

@@ -11,6 +11,7 @@ use Wexample\SymfonyContent\Entity\Traits\PublishableEntityTrait;
 use Wexample\SymfonyContent\Entity\Traits\SluggedEntityTrait;
 use Wexample\SymfonyContent\Interface\PublishableEntityInterface;
 use Wexample\SymfonyContent\Interface\SluggedEntityInterface;
+use Wexample\SymfonyEditorial\Helper\PositionHelper;
 use Wexample\SymfonyEditorial\Repository\DossierRepository;
 use Wexample\SymfonyHelpers\Entity\AbstractEntity;
 use Wexample\SymfonyHelpers\Entity\Traits\HasDateCreatedTrait;
@@ -138,10 +139,7 @@ class Dossier extends AbstractEntity implements PublishableEntityInterface, Slug
      */
     public function getItemsInOrder(): array
     {
-        $items = $this->items->toArray();
-        usort($items, static fn (DossierItem $a, DossierItem $b): int => $a->getPosition() <=> $b->getPosition());
-
-        return $items;
+        return PositionHelper::inOrder($this->items);
     }
 
     /**

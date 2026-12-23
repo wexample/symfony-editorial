@@ -4,6 +4,7 @@ namespace Wexample\SymfonyEditorial\Entity;
 
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Wexample\SymfonyEditorial\Interface\PositionedInterface;
 use Wexample\SymfonyEditorial\Repository\DossierItemRepository;
 use Wexample\SymfonyHelpers\Entity\AbstractEntity;
 
@@ -14,7 +15,7 @@ use Wexample\SymfonyHelpers\Entity\AbstractEntity;
 #[ORM\Entity(repositoryClass: DossierItemRepository::class)]
 #[ORM\Table(name: 'editorial_dossier_item')]
 #[ORM\UniqueConstraint(columns: ['dossier_id', 'article_id'])]
-class DossierItem extends AbstractEntity
+class DossierItem extends AbstractEntity implements PositionedInterface
 {
     #[ORM\ManyToOne(targetEntity: Dossier::class, inversedBy: 'items')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]

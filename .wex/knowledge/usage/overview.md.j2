@@ -1,10 +1,11 @@
-`wexample/symfony-editorial` is what a media publishes, as entities of its own: articles, the sections and tags they are filed under, the dossiers and series gathering them. What any written content shares — its publication date, its address — is `wexample/symfony-content`'s; its pictures are `wexample/symfony-media`'s, its authors `wexample/symfony-person`'s. Installing it creates its tables (`editorial_*`): an application that only wants a publication date on an entity of its own installs symfony-content alone.
+`wexample/symfony-editorial` is what a media publishes, as entities of its own: articles, the sections and tags they are filed under, the dossiers and series gathering them. What any written content shares — its publication date, its address — is `wexample/symfony-content`'s; its pictures are `wexample/symfony-media`'s; its authors are the application's users. Installing it creates its tables (`editorial_*`): an application that only wants a publication date on an entity of its own installs symfony-content alone.
 
 ## The entities
 
 | Entity | What it is |
 |---|---|
 | `Article` | A title, a summary, a body in markdown, a cover; a draft until it has a publication date (`PublishableEntityTrait`), at an address of its own (`SluggedEntityTrait`). Its `dateModified` is set by who revises it — « updated on… » —, never by a save. |
+| `ArticleAuthor` | Who signed an article, at their place in its byline (`position`, from 1). |
 | `Section` | One of the few subjects a media is organised by, in the order of its menu (`position`). An article belongs to one at most. |
 | `Tag` | A word articles of any section share. Its `family` sets apart those listed on their own — `profile` for the readers an article is written for; null for a plain subject. |
 | `Dossier` | Articles gathered around one question, whatever their section, through `DossierItem`. A series is a dossier whose articles are episodes read in their order (`ordered`). Published on its own: a published dossier still shows only the published ones of its articles. |
@@ -16,9 +17,29 @@ $slug = $slugService->createUniqueSlug($articleRepository, $title);
 $article = $articleRepository->saveNewArticle($title, $slug);
 ```
 
+## Its authors: the application's users
+
+An author is one of the application's users, a guest contributor included: the package points at `UserEntityInterface` (symfony-helpers), which the application resolves to its own User class:
+
+```yaml
+doctrine:
+  orm:
+    resolve_target_entities:
+      Wexample\SymfonyHelpers\Entity\Interfaces\UserEntityInterface: App\Entity\User
+```
+
+The byline is kept by `ArticleService`, as a dossier's articles are by `DossierService`:
+
+```php
+$articleService->addAuthor($article, $carole);              // last in the byline
+$articleService->addAuthor($article, $guest, position: 1);  // first — or moved there if already in it
+$articleService->removeAuthor($article, $guest);            // the gap closed
+$article->getAuthors();                                     // the users, in the byline's order
+```
+
 ## Reading them
 
-`ArticleRepository`: `findPublished()`, `findPublishedBySection()`, `findPublishedByTag()`, `findPublishedByAuthor()` — the latest first, a page of them with `limit` and `offset` —, and `createPublishedQueryBuilder()` for an application to narrow down further. `DossierRepository::findPublishedByArticle()` gives the dossiers an article stands in.
+`ArticleRepository`: `findPublished()`, `findPublishedBySection()`, `findPublishedByTag()`, `findPublishedByAuthor($user)` — the latest first, a page of them with `limit` and `offset` —, and `createPublishedQueryBuilder()` for an application to narrow down further. `DossierRepository::findPublishedByArticle()` gives the dossiers an article stands in.
 
 A page showing one of them asks symfony-content's `PublicationAccessService::denyUnlessViewable()`: a draft is not found for the public, and read by those who write.
 

@@ -5,6 +5,7 @@ namespace Wexample\SymfonyEditorial\Service;
 use Wexample\SymfonyEditorial\Entity\Article;
 use Wexample\SymfonyEditorial\Entity\Dossier;
 use Wexample\SymfonyEditorial\Entity\DossierItem;
+use Wexample\SymfonyEditorial\Helper\PositionHelper;
 use Wexample\SymfonyEditorial\Repository\DossierItemRepository;
 
 /**
@@ -37,14 +38,7 @@ class DossierService
             $items->add($item);
         }
 
-        $ordered = array_values(array_filter(
-            $dossier->getItemsInOrder(),
-            static fn (DossierItem $other): bool => $other !== $item
-        ));
-        $index = null === $position ? count($ordered) : max(0, min($position - 1, count($ordered)));
-        array_splice($ordered, $index, 0, [$item]);
-
-        $this->renumber($ordered);
+        PositionHelper::place($items, $item, $position);
 
         return $item;
     }
@@ -61,7 +55,7 @@ class DossierService
         }
 
         $dossier->getItems()->removeElement($item);
-        $this->renumber($dossier->getItemsInOrder());
+        PositionHelper::renumber($dossier->getItems());
     }
 
     /**
@@ -86,15 +80,5 @@ class DossierService
             'previous' => $articles[$index - 1] ?? null,
             'next' => $articles[$index + 1] ?? null,
         ];
-    }
-
-    /**
-     * @param list<DossierItem> $items
-     */
-    private function renumber(array $items): void
-    {
-        foreach ($items as $index => $item) {
-            $item->setPosition($index + 1);
-        }
     }
 }
