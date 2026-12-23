@@ -2,15 +2,15 @@
 
 namespace Wexample\SymfonyEditorial\Entity\Traits\Manipulator;
 
-use Wexample\SymfonyEditorial\Entity\Dossier;
+use Wexample\SymfonyEditorial\Entity\ArticleCollectionItem;
 use Wexample\SymfonyHelpers\Entity\Traits\Manipulator\EntityManipulatorTrait;
 
-trait DossierEntityManipulatorTrait
+trait ArticleCollectionItemEntityManipulatorTrait
 {
     use EntityManipulatorTrait;
 
     public static function getEntityClassName(): string
     {
-        return Dossier::class;
+        return ArticleCollectionItem::class;
     }
 }

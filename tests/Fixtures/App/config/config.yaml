@@ -18,9 +18,9 @@ services:
     alias: Wexample\SymfonyEditorial\Repository\SectionRepository
   test.tag_repository:
     alias: Wexample\SymfonyEditorial\Repository\TagRepository
-  test.dossier_repository:
-    alias: Wexample\SymfonyEditorial\Repository\DossierRepository
-  test.dossier_service:
-    alias: Wexample\SymfonyEditorial\Service\DossierService
+  test.article_collection_repository:
+    alias: Wexample\SymfonyEditorial\Repository\ArticleCollectionRepository
+  test.article_collection_service:
+    alias: Wexample\SymfonyEditorial\Service\ArticleCollectionService
   test.article_service:
     alias: Wexample\SymfonyEditorial\Service\ArticleService

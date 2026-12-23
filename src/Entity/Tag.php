@@ -9,6 +9,7 @@ use Wexample\SymfonyContent\Entity\Traits\SluggedEntityTrait;
 use Wexample\SymfonyContent\Interface\SluggedEntityInterface;
 use Wexample\SymfonyEditorial\Repository\TagRepository;
 use Wexample\SymfonyHelpers\Entity\AbstractEntity;
+use Wexample\SymfonyHelpers\Entity\Traits\HasDescriptionTrait;
 use Wexample\SymfonyHelpers\Entity\Traits\HasTitleTrait;
 
 /**
@@ -20,6 +21,7 @@ use Wexample\SymfonyHelpers\Entity\Traits\HasTitleTrait;
 #[ORM\Index(columns: ['family'])]
 class Tag extends AbstractEntity implements SluggedEntityInterface, Stringable
 {
+    use HasDescriptionTrait;
     use HasTitleTrait;
     use SluggedEntityTrait;
 

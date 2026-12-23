@@ -9,6 +9,7 @@ use Wexample\SymfonyContent\Entity\Traits\SluggedEntityTrait;
 use Wexample\SymfonyContent\Interface\SluggedEntityInterface;
 use Wexample\SymfonyEditorial\Repository\SectionRepository;
 use Wexample\SymfonyHelpers\Entity\AbstractEntity;
+use Wexample\SymfonyHelpers\Entity\Traits\HasDescriptionTrait;
 use Wexample\SymfonyHelpers\Entity\Traits\HasTitleTrait;
 
 /**
@@ -20,12 +21,9 @@ use Wexample\SymfonyHelpers\Entity\Traits\HasTitleTrait;
 #[ORM\Table(name: 'editorial_section')]
 class Section extends AbstractEntity implements SluggedEntityInterface, Stringable
 {
+    use HasDescriptionTrait;
     use HasTitleTrait;
     use SluggedEntityTrait;
-
-    /** What the section covers, at the head of its page. */
-    #[ORM\Column(type: Types::TEXT, nullable: true)]
-    protected ?string $description = null;
 
     /** Its place in the menu, the lowest first. */
     #[ORM\Column(type: Types::INTEGER)]
@@ -44,18 +42,6 @@ class Section extends AbstractEntity implements SluggedEntityInterface, Stringab
     public function __toString(): string
     {
         return (string) $this->title;
-    }
-
-    public function getDescription(): ?string
-    {
-        return $this->description;
-    }
-
-    public function setDescription(?string $description): static
-    {
-        $this->description = $description;
-
-        return $this;
     }
 
     public function getPosition(): int

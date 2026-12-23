@@ -2,22 +2,19 @@
 
 namespace Wexample\SymfonyEditorial\Entity;
 
-use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Stringable;
+use Wexample\SymfonyContent\Entity\AbstractWritingEntity;
 use Wexample\SymfonyContent\Entity\Traits\PublishableEntityTrait;
 use Wexample\SymfonyContent\Entity\Traits\SluggedEntityTrait;
 use Wexample\SymfonyContent\Interface\PublishableEntityInterface;
 use Wexample\SymfonyContent\Interface\SluggedEntityInterface;
-use Wexample\SymfonyEditorial\Repository\ArticleRepository;
 use Wexample\SymfonyEditorial\Helper\PositionHelper;
-use Wexample\SymfonyHelpers\Entity\AbstractEntity;
+use Wexample\SymfonyEditorial\Repository\ArticleRepository;
 use Wexample\SymfonyHelpers\Entity\Interfaces\UserEntityInterface;
-use Wexample\SymfonyHelpers\Entity\Traits\HasDateCreatedTrait;
-use Wexample\SymfonyHelpers\Entity\Traits\HasTitleTrait;
 use Wexample\SymfonyMedia\Entity\Media;
 
 /**
@@ -28,10 +25,8 @@ use Wexample\SymfonyMedia\Entity\Media;
 #[ORM\Entity(repositoryClass: ArticleRepository::class)]
 #[ORM\Table(name: 'editorial_article')]
 #[ORM\Index(columns: ['date_published'])]
-class Article extends AbstractEntity implements PublishableEntityInterface, SluggedEntityInterface, Stringable
+class Article extends AbstractWritingEntity implements PublishableEntityInterface, SluggedEntityInterface, Stringable
 {
-    use HasDateCreatedTrait;
-    use HasTitleTrait;
     use PublishableEntityTrait;
     use SluggedEntityTrait;
 
@@ -39,21 +34,9 @@ class Article extends AbstractEntity implements PublishableEntityInterface, Slug
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     protected ?string $summary = null;
 
-    /** Markdown. */
-    #[ORM\Column(type: Types::TEXT, nullable: true)]
-    protected ?string $body = null;
-
     #[ORM\ManyToOne(targetEntity: Media::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     protected ?Media $cover = null;
-
-    /**
-     * When its text was last revised in a way worth telling the reader
-     * (« updated on… »): said by who revises it, never set by a save — a
-     * typo fixed is not an update.
-     */
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
-    protected ?DateTimeImmutable $dateModified = null;
 
     #[ORM\ManyToOne(targetEntity: Section::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
@@ -79,7 +62,6 @@ class Article extends AbstractEntity implements PublishableEntityInterface, Slug
         $this->slug = $slug;
         $this->tags = new ArrayCollection();
         $this->authorships = new ArrayCollection();
-        $this->setDateCreatedNow();
     }
 
     public function __toString(): string
@@ -99,18 +81,6 @@ class Article extends AbstractEntity implements PublishableEntityInterface, Slug
         return $this;
     }
 
-    public function getBody(): ?string
-    {
-        return $this->body;
-    }
-
-    public function setBody(?string $body): static
-    {
-        $this->body = $body;
-
-        return $this;
-    }
-
     public function getCover(): ?Media
     {
         return $this->cover;
@@ -119,18 +89,6 @@ class Article extends AbstractEntity implements PublishableEntityInterface, Slug
     public function setCover(?Media $cover): static
     {
         $this->cover = $cover;
-
-        return $this;
-    }
-
-    public function getDateModified(): ?DateTimeImmutable
-    {
-        return $this->dateModified;
-    }
-
-    public function setDateModified(?DateTimeImmutable $dateModified): static
-    {
-        $this->dateModified = $dateModified;
 
         return $this;
     }

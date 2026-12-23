@@ -5,21 +5,21 @@ namespace Wexample\SymfonyEditorial\Entity;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Wexample\SymfonyEditorial\Interface\PositionedInterface;
-use Wexample\SymfonyEditorial\Repository\DossierItemRepository;
+use Wexample\SymfonyEditorial\Repository\ArticleCollectionItemRepository;
 use Wexample\SymfonyHelpers\Entity\AbstractEntity;
 
 /**
- * An article's place in a dossier. An article may belong to several dossiers,
+ * An article's place in a collection. An article may belong to several collections,
  * at a place of its own in each; once in each.
  */
-#[ORM\Entity(repositoryClass: DossierItemRepository::class)]
-#[ORM\Table(name: 'editorial_dossier_item')]
-#[ORM\UniqueConstraint(columns: ['dossier_id', 'article_id'])]
-class DossierItem extends AbstractEntity implements PositionedInterface
+#[ORM\Entity(repositoryClass: ArticleCollectionItemRepository::class)]
+#[ORM\Table(name: 'editorial_article_collection_item')]
+#[ORM\UniqueConstraint(columns: ['collection_id', 'article_id'])]
+class ArticleCollectionItem extends AbstractEntity implements PositionedInterface
 {
-    #[ORM\ManyToOne(targetEntity: Dossier::class, inversedBy: 'items')]
+    #[ORM\ManyToOne(targetEntity: ArticleCollection::class, inversedBy: 'items')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-    protected Dossier $dossier;
+    protected ArticleCollection $collection;
 
     #[ORM\ManyToOne(targetEntity: Article::class)]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
@@ -30,20 +30,20 @@ class DossierItem extends AbstractEntity implements PositionedInterface
     protected int $position;
 
     public function __construct(
-        Dossier $dossier,
+        ArticleCollection $collection,
         Article $article,
         int $position
     ) {
         parent::__construct();
 
-        $this->dossier = $dossier;
+        $this->collection = $collection;
         $this->article = $article;
         $this->position = $position;
     }
 
-    public function getDossier(): Dossier
+    public function getArticleCollection(): ArticleCollection
     {
-        return $this->dossier;
+        return $this->collection;
     }
 
     public function getArticle(): Article

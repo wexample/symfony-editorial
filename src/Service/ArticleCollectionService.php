@@ -3,38 +3,38 @@
 namespace Wexample\SymfonyEditorial\Service;
 
 use Wexample\SymfonyEditorial\Entity\Article;
-use Wexample\SymfonyEditorial\Entity\Dossier;
-use Wexample\SymfonyEditorial\Entity\DossierItem;
+use Wexample\SymfonyEditorial\Entity\ArticleCollection;
+use Wexample\SymfonyEditorial\Entity\ArticleCollectionItem;
 use Wexample\SymfonyEditorial\Helper\PositionHelper;
-use Wexample\SymfonyEditorial\Repository\DossierItemRepository;
+use Wexample\SymfonyEditorial\Repository\ArticleCollectionItemRepository;
 
 /**
- * The articles of a dossier kept in line: numbered from 1 without a gap,
+ * The articles of a collection kept in line: numbered from 1 without a gap,
  * each once. Nothing is flushed: the caller decides when.
  */
-class DossierService
+class ArticleCollectionService
 {
     public function __construct(
-        private readonly DossierItemRepository $itemRepository,
+        private readonly ArticleCollectionItemRepository $itemRepository,
     ) {
     }
 
     /**
      * At the end, or at the place given, the following ones moved down. An
-     * article already in the dossier is moved there rather than added twice.
+     * article already in the collection is moved there rather than added twice.
      *
      * @param int|null $position from 1; past the end, the end
      */
     public function addArticle(
-        Dossier $dossier,
+        ArticleCollection $collection,
         Article $article,
         ?int $position = null
-    ): DossierItem {
-        $items = $dossier->getItems();
-        $item = $dossier->findItem($article);
+    ): ArticleCollectionItem {
+        $items = $collection->getItems();
+        $item = $collection->findItem($article);
 
         if (null === $item) {
-            $item = $this->itemRepository->createNewDossierItem($dossier, $article, $items->count() + 1);
+            $item = $this->itemRepository->createNewArticleCollectionItem($collection, $article, $items->count() + 1);
             $items->add($item);
         }
 
@@ -45,17 +45,17 @@ class DossierService
 
     /** The following ones moved up; nothing if the article is not in it. */
     public function removeArticle(
-        Dossier $dossier,
+        ArticleCollection $collection,
         Article $article
     ): void {
-        $item = $dossier->findItem($article);
+        $item = $collection->findItem($article);
 
         if (null === $item) {
             return;
         }
 
-        $dossier->getItems()->removeElement($item);
-        PositionHelper::renumber($dossier->getItems());
+        $collection->getItems()->removeElement($item);
+        PositionHelper::renumber($collection->getItems());
     }
 
     /**
@@ -66,10 +66,10 @@ class DossierService
      * @return array{previous: ?Article, next: ?Article}
      */
     public function getNeighbours(
-        Dossier $dossier,
+        ArticleCollection $collection,
         Article $article
     ): array {
-        $articles = $dossier->getPublishedArticles();
+        $articles = $collection->getPublishedArticles();
         $index = array_search($article, $articles, true);
 
         if (false === $index) {

@@ -7,42 +7,34 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Stringable;
+use Wexample\SymfonyContent\Entity\AbstractWritingEntity;
 use Wexample\SymfonyContent\Entity\Traits\PublishableEntityTrait;
 use Wexample\SymfonyContent\Entity\Traits\SluggedEntityTrait;
 use Wexample\SymfonyContent\Interface\PublishableEntityInterface;
 use Wexample\SymfonyContent\Interface\SluggedEntityInterface;
 use Wexample\SymfonyEditorial\Helper\PositionHelper;
-use Wexample\SymfonyEditorial\Repository\DossierRepository;
-use Wexample\SymfonyHelpers\Entity\AbstractEntity;
-use Wexample\SymfonyHelpers\Entity\Traits\HasDateCreatedTrait;
-use Wexample\SymfonyHelpers\Entity\Traits\HasTitleTrait;
+use Wexample\SymfonyEditorial\Repository\ArticleCollectionRepository;
 use Wexample\SymfonyMedia\Entity\Media;
 
 /**
  * Articles gathered around one question — « Steer or endure? » —, whatever
- * their section. A dossier is read in any order; a series is a dossier read
+ * their section. A collection is read in any order; a series is a collection read
  * in the order of its articles (`ordered`), one episode after the other.
  *
- * Published on its own: a dossier may wait for its articles, and an article
- * of a published dossier still waits for its own date.
+ * Published on its own: a collection may wait for its articles, and an article
+ * of a published collection still waits for its own date.
  */
-#[ORM\Entity(repositoryClass: DossierRepository::class)]
-#[ORM\Table(name: 'editorial_dossier')]
+#[ORM\Entity(repositoryClass: ArticleCollectionRepository::class)]
+#[ORM\Table(name: 'editorial_article_collection')]
 #[ORM\Index(columns: ['date_published'])]
-class Dossier extends AbstractEntity implements PublishableEntityInterface, SluggedEntityInterface, Stringable
+class ArticleCollection extends AbstractWritingEntity implements PublishableEntityInterface, SluggedEntityInterface, Stringable
 {
-    use HasDateCreatedTrait;
-    use HasTitleTrait;
     use PublishableEntityTrait;
     use SluggedEntityTrait;
 
     /** The few lines under the title. */
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     protected ?string $summary = null;
-
-    /** What introduces the dossier on its page, in markdown. */
-    #[ORM\Column(type: Types::TEXT, nullable: true)]
-    protected ?string $body = null;
 
     #[ORM\ManyToOne(targetEntity: Media::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
@@ -52,8 +44,8 @@ class Dossier extends AbstractEntity implements PublishableEntityInterface, Slug
     #[ORM\Column(type: Types::BOOLEAN)]
     protected bool $ordered = false;
 
-    /** @var Collection<int, DossierItem> Its articles, in their order. */
-    #[ORM\OneToMany(targetEntity: DossierItem::class, mappedBy: 'dossier', cascade: ['persist'], orphanRemoval: true)]
+    /** @var Collection<int, ArticleCollectionItem> Its articles, in their order. */
+    #[ORM\OneToMany(targetEntity: ArticleCollectionItem::class, mappedBy: 'collection', cascade: ['persist'], orphanRemoval: true)]
     #[ORM\OrderBy(['position' => 'ASC'])]
     protected Collection $items;
 
@@ -66,7 +58,6 @@ class Dossier extends AbstractEntity implements PublishableEntityInterface, Slug
         $this->setTitle($title);
         $this->slug = $slug;
         $this->items = new ArrayCollection();
-        $this->setDateCreatedNow();
     }
 
     public function __toString(): string
@@ -82,18 +73,6 @@ class Dossier extends AbstractEntity implements PublishableEntityInterface, Slug
     public function setSummary(?string $summary): static
     {
         $this->summary = $summary;
-
-        return $this;
-    }
-
-    public function getBody(): ?string
-    {
-        return $this->body;
-    }
-
-    public function setBody(?string $body): static
-    {
-        $this->body = $body;
 
         return $this;
     }
@@ -123,7 +102,7 @@ class Dossier extends AbstractEntity implements PublishableEntityInterface, Slug
     }
 
     /**
-     * @return Collection<int, DossierItem>
+     * @return Collection<int, ArticleCollectionItem>
      */
     public function getItems(): Collection
     {
@@ -133,9 +112,9 @@ class Dossier extends AbstractEntity implements PublishableEntityInterface, Slug
     /**
      * Its items by their position, whatever order the collection holds them
      * in: the database reads them in order, but one just added or moved stands
-     * where it was put until the dossier is read again.
+     * where it was put until the collection is read again.
      *
-     * @return list<DossierItem>
+     * @return list<ArticleCollectionItem>
      */
     public function getItemsInOrder(): array
     {
@@ -151,7 +130,7 @@ class Dossier extends AbstractEntity implements PublishableEntityInterface, Slug
     public function getArticles(): array
     {
         return array_map(
-            static fn (DossierItem $item): Article => $item->getArticle(),
+            static fn (ArticleCollectionItem $item): Article => $item->getArticle(),
             $this->getItemsInOrder()
         );
     }
@@ -169,7 +148,7 @@ class Dossier extends AbstractEntity implements PublishableEntityInterface, Slug
         ));
     }
 
-    public function findItem(Article $article): ?DossierItem
+    public function findItem(Article $article): ?ArticleCollectionItem
     {
         foreach ($this->items as $item) {
             if ($item->getArticle() === $article) {

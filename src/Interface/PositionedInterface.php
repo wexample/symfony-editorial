@@ -4,7 +4,7 @@ namespace Wexample\SymfonyEditorial\Interface;
 
 /**
  * An item at a place in a list it shares with others — an article in a
- * dossier, an author in a byline —, numbered from 1 (PositionHelper).
+ * collection, an author in a byline —, numbered from 1 (PositionHelper).
  */
 interface PositionedInterface
 {
