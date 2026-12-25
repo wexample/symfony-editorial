@@ -4,7 +4,7 @@
 
 | Entity | What it is |
 |---|---|
-| `Article` | Something written (symfony-content's `AbstractWritingEntity`: a title, a body in markdown, `dateCreated`, and `dateModified` dated by each save that changes it), with a summary and a cover; a draft until it has a publication date (`PublishableEntityTrait`), at an address of its own (`SluggedEntityTrait`). |
+| `AbstractArticle` | Something written (symfony-content's `AbstractWritingEntity`: a title, a body in markdown, `dateCreated`, and `dateModified` dated by each save that changes it), with a summary and a cover; a draft until it has a publication date (`PublishableEntityTrait`), at an address of its own (`SluggedEntityTrait`). The application's own article extends it (see below). |
 | `ArticleAuthor` | Who signed an article, at their place in its byline (`position`, from 1). |
 | `Section` | One of the few subjects a media is organised by, in the order of its menu (`position`), with a description. An article belongs to one at most. |
 | `Tag` | A word articles of any section share, with a description — what a profile's readers will find. Its `family` sets apart those listed on their own — `profile` for the readers an article is written for; null for a plain subject. |
@@ -62,3 +62,34 @@ $collectionService->removeArticle($collection, $article);           // the gap c
 ```
 
 `ArticleCollection::getArticles()` lists them in their order, drafts included; `getPublishedArticles()` those the public reads, which is also what `getNeighbours()` walks — the episode after the last published one is not offered.
+
+## The application's article
+
+The article is the application's own entity, so that it can carry what it
+needs besides — a picture drawn in Zdog (symfony-zdog's `ZdogCoverEntityTrait`),
+anything else — without the package knowing of it. It extends
+`AbstractArticle`, keeps the table and the byline the package gives, and is
+what `ArticleInterface` — the byline's and the collections' side — resolves to:
+
+```php
+#[ORM\Entity(repositoryClass: ArticleRepository::class)]
+#[ORM\Table(name: 'editorial_article')]
+#[ORM\Index(columns: ['date_published'])]
+class Article extends AbstractArticle
+{
+    // The byline: a one-to-many, which Doctrine does not let a mapped
+    // superclass hold.
+    use ArticleAuthorshipsTrait;
+}
+```
+
+```yaml
+doctrine:
+    orm:
+        resolve_target_entities:
+            Wexample\SymfonyEditorial\Interface\ArticleInterface: App\Entity\Article
+```
+
+`ArticleRepository` creates and reads that class (`createNewArticle()`,
+`saveNewArticle()`). What names an entity by its class — a translation, a
+comment — names the application's.

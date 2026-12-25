@@ -5,7 +5,7 @@ namespace Wexample\SymfonyEditorial\Repository;
 use Wexample\SymfonyContent\Interface\SluggedRepositoryInterface;
 use Wexample\SymfonyContent\Repository\Traits\PublishableRepositoryTrait;
 use Wexample\SymfonyContent\Repository\Traits\SluggedRepositoryTrait;
-use Wexample\SymfonyEditorial\Entity\Article;
+use Wexample\SymfonyEditorial\Entity\AbstractArticle;
 use Wexample\SymfonyEditorial\Entity\ArticleCollection;
 use Wexample\SymfonyEditorial\Entity\Traits\Manipulator\ArticleCollectionEntityManipulatorTrait;
 use Wexample\SymfonyHelpers\Repository\AbstractRepository;
@@ -35,7 +35,7 @@ class ArticleCollectionRepository extends AbstractRepository implements SluggedR
     /**
      * @return list<ArticleCollection> the published collections an article belongs to, the latest first
      */
-    public function findPublishedByArticle(Article $article): array
+    public function findPublishedByArticle(AbstractArticle $article): array
     {
         return $this->onlyPublished($this->createQueryBuilder('collection'), 'collection')
             ->innerJoin('collection.items', 'item')

@@ -2,7 +2,7 @@
 
 namespace Wexample\SymfonyEditorial\Repository;
 
-use Wexample\SymfonyEditorial\Entity\Article;
+use Wexample\SymfonyEditorial\Entity\AbstractArticle;
 use Wexample\SymfonyEditorial\Entity\ArticleCollection;
 use Wexample\SymfonyEditorial\Entity\ArticleCollectionItem;
 use Wexample\SymfonyEditorial\Entity\Traits\Manipulator\ArticleCollectionItemEntityManipulatorTrait;
@@ -21,7 +21,7 @@ class ArticleCollectionItemRepository extends AbstractRepository
      */
     public function createNewArticleCollectionItem(
         ArticleCollection $collection,
-        Article $article,
+        AbstractArticle $article,
         int $position
     ): ArticleCollectionItem {
         return new ArticleCollectionItem($collection, $article, $position);

@@ -4,6 +4,7 @@ namespace Wexample\SymfonyEditorial\Entity;
 
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Wexample\SymfonyEditorial\Interface\ArticleInterface;
 use Wexample\SymfonyEditorial\Interface\PositionedInterface;
 use Wexample\SymfonyEditorial\Repository\ArticleAuthorRepository;
 use Wexample\SymfonyHelpers\Entity\AbstractEntity;
@@ -21,9 +22,9 @@ use Wexample\SymfonyHelpers\Entity\Interfaces\UserEntityInterface;
 #[ORM\UniqueConstraint(columns: ['article_id', 'user_id'])]
 class ArticleAuthor extends AbstractEntity implements PositionedInterface
 {
-    #[ORM\ManyToOne(targetEntity: Article::class, inversedBy: 'authorships')]
+    #[ORM\ManyToOne(targetEntity: ArticleInterface::class, inversedBy: 'authorships')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-    protected Article $article;
+    protected AbstractArticle $article;
 
     #[ORM\ManyToOne(targetEntity: UserEntityInterface::class)]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
@@ -34,7 +35,7 @@ class ArticleAuthor extends AbstractEntity implements PositionedInterface
     protected int $position;
 
     public function __construct(
-        Article $article,
+        AbstractArticle $article,
         UserEntityInterface $user,
         int $position
     ) {
@@ -45,7 +46,7 @@ class ArticleAuthor extends AbstractEntity implements PositionedInterface
         $this->position = $position;
     }
 
-    public function getArticle(): Article
+    public function getArticle(): AbstractArticle
     {
         return $this->article;
     }

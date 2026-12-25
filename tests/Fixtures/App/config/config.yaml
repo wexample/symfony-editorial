@@ -2,6 +2,7 @@ doctrine:
   orm:
     resolve_target_entities:
       Wexample\SymfonyHelpers\Entity\Interfaces\UserEntityInterface: Wexample\SymfonyEditorial\Tests\Fixtures\App\Entity\Member
+      Wexample\SymfonyEditorial\Interface\ArticleInterface: Wexample\SymfonyEditorial\Tests\Fixtures\App\Entity\Article
     mappings:
       FixtureApp:
         type: attribute

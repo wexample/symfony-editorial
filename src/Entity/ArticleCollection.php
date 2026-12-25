@@ -142,12 +142,12 @@ class ArticleCollection extends AbstractWritingEntity implements PublishableEnti
      * Its articles in their order, drafts included: what those who write it
      * see.
      *
-     * @return list<Article>
+     * @return list<AbstractArticle>
      */
     public function getArticles(): array
     {
         return array_map(
-            static fn (ArticleCollectionItem $item): Article => $item->getArticle(),
+            static fn (ArticleCollectionItem $item): AbstractArticle => $item->getArticle(),
             $this->getItemsInOrder()
         );
     }
@@ -155,17 +155,17 @@ class ArticleCollection extends AbstractWritingEntity implements PublishableEnti
     /**
      * Its articles in their order, those the public reads alone.
      *
-     * @return list<Article>
+     * @return list<AbstractArticle>
      */
     public function getPublishedArticles(): array
     {
         return array_values(array_filter(
             $this->getArticles(),
-            static fn (Article $article): bool => $article->isPublished()
+            static fn (AbstractArticle $article): bool => $article->isPublished()
         ));
     }
 
-    public function findItem(Article $article): ?ArticleCollectionItem
+    public function findItem(AbstractArticle $article): ?ArticleCollectionItem
     {
         foreach ($this->items as $item) {
             if ($item->getArticle() === $article) {

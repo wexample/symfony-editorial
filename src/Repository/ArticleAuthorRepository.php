@@ -2,7 +2,7 @@
 
 namespace Wexample\SymfonyEditorial\Repository;
 
-use Wexample\SymfonyEditorial\Entity\Article;
+use Wexample\SymfonyEditorial\Entity\AbstractArticle;
 use Wexample\SymfonyEditorial\Entity\ArticleAuthor;
 use Wexample\SymfonyEditorial\Entity\Traits\Manipulator\ArticleAuthorEntityManipulatorTrait;
 use Wexample\SymfonyHelpers\Entity\Interfaces\UserEntityInterface;
@@ -20,7 +20,7 @@ class ArticleAuthorRepository extends AbstractRepository
      * others in line.
      */
     public function createNewArticleAuthor(
-        Article $article,
+        AbstractArticle $article,
         UserEntityInterface $user,
         int $position
     ): ArticleAuthor {

@@ -2,22 +2,24 @@
 
 namespace Wexample\SymfonyEditorial\Repository;
 
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
+use Doctrine\Persistence\ManagerRegistry;
 use Wexample\SymfonyContent\Interface\SluggedRepositoryInterface;
 use Wexample\SymfonyContent\Repository\Traits\PublishableRepositoryTrait;
 use Wexample\SymfonyContent\Repository\Traits\SluggedRepositoryTrait;
-use Wexample\SymfonyEditorial\Entity\Article;
+use Wexample\SymfonyEditorial\Entity\AbstractArticle;
 use Wexample\SymfonyEditorial\Entity\Section;
 use Wexample\SymfonyEditorial\Entity\Tag;
 use Wexample\SymfonyEditorial\Entity\Traits\Manipulator\ArticleEntityManipulatorTrait;
+use Wexample\SymfonyEditorial\Interface\ArticleInterface;
 use Wexample\SymfonyHelpers\Entity\Interfaces\UserEntityInterface;
 use Wexample\SymfonyHelpers\Repository\AbstractRepository;
 
 /**
- * @method Article|null find($id, $lockMode = null, $lockVersion = null)
- * @method Article|null findOneBySlug(string $slug)
- * @method Article[]    findPublished(?int $limit = null, int $offset = 0)
- * @method Article      saveNewArticle(string $title, string $slug)
+ * @method AbstractArticle|null find($id, $lockMode = null, $lockVersion = null)
+ * @method AbstractArticle|null findOneBySlug(string $slug)
+ * @method AbstractArticle[]    findPublished(?int $limit = null, int $offset = 0)
  */
 class ArticleRepository extends AbstractRepository implements SluggedRepositoryInterface
 {
@@ -26,17 +28,43 @@ class ArticleRepository extends AbstractRepository implements SluggedRepositoryI
     use SluggedRepositoryTrait;
 
     /**
+     * The application's own article, which Doctrine resolves ArticleInterface
+     * to (`resolve_target_entities`): the registry finds no manager for an
+     * interface, the metadata knows the class.
+     */
+    public function __construct(ManagerRegistry $registry)
+    {
+        ServiceEntityRepository::__construct(
+            $registry,
+            $registry->getManager()->getClassMetadata(ArticleInterface::class)->getName()
+        );
+    }
+
+    /**
      * The slug is the caller's to make unique: symfony-content's SlugService does.
      */
     public function createNewArticle(
         string $title,
         string $slug
-    ): Article {
-        return new Article($title, $slug);
+    ): AbstractArticle {
+        // The application's own article, ArticleInterface resolved to it.
+        $className = $this->getClassName();
+
+        return new $className($title, $slug);
+    }
+
+    public function saveNewArticle(
+        string $title,
+        string $slug
+    ): AbstractArticle {
+        $article = $this->createNewArticle($title, $slug);
+        $this->save($article, flush: true);
+
+        return $article;
     }
 
     /**
-     * @return list<Article> the published articles of a section, the latest first
+     * @return list<AbstractArticle> the published articles of a section, the latest first
      */
     public function findPublishedBySection(
         Section $section,
@@ -53,7 +81,7 @@ class ArticleRepository extends AbstractRepository implements SluggedRepositoryI
     }
 
     /**
-     * @return list<Article> the published articles holding a tag, the latest first
+     * @return list<AbstractArticle> the published articles holding a tag, the latest first
      */
     public function findPublishedByTag(
         Tag $tag,
@@ -70,7 +98,7 @@ class ArticleRepository extends AbstractRepository implements SluggedRepositoryI
     }
 
     /**
-     * @return list<Article> the published articles of an author, the latest first
+     * @return list<AbstractArticle> the published articles of an author, the latest first
      */
     public function findPublishedByAuthor(
         UserEntityInterface $author,

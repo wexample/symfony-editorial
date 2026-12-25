@@ -2,7 +2,7 @@
 
 namespace Wexample\SymfonyEditorial\Service;
 
-use Wexample\SymfonyEditorial\Entity\Article;
+use Wexample\SymfonyEditorial\Entity\AbstractArticle;
 use Wexample\SymfonyEditorial\Entity\ArticleAuthor;
 use Wexample\SymfonyEditorial\Helper\PositionHelper;
 use Wexample\SymfonyEditorial\Repository\ArticleAuthorRepository;
@@ -26,7 +26,7 @@ class ArticleService
      * @param int|null $position from 1; past the end, the end
      */
     public function addAuthor(
-        Article $article,
+        AbstractArticle $article,
         UserEntityInterface $user,
         ?int $position = null
     ): ArticleAuthor {
@@ -45,7 +45,7 @@ class ArticleService
 
     /** The following ones moved up; nothing if they did not sign it. */
     public function removeAuthor(
-        Article $article,
+        AbstractArticle $article,
         UserEntityInterface $user
     ): void {
         $authorship = $article->findAuthorship($user);

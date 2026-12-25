@@ -2,7 +2,7 @@
 
 namespace Wexample\SymfonyEditorial\Service;
 
-use Wexample\SymfonyEditorial\Entity\Article;
+use Wexample\SymfonyEditorial\Entity\AbstractArticle;
 use Wexample\SymfonyEditorial\Entity\ArticleCollection;
 use Wexample\SymfonyEditorial\Entity\ArticleCollectionItem;
 use Wexample\SymfonyEditorial\Helper\PositionHelper;
@@ -27,7 +27,7 @@ class ArticleCollectionService
      */
     public function addArticle(
         ArticleCollection $collection,
-        Article $article,
+        AbstractArticle $article,
         ?int $position = null
     ): ArticleCollectionItem {
         $items = $collection->getItems();
@@ -46,7 +46,7 @@ class ArticleCollectionService
     /** The following ones moved up; nothing if the article is not in it. */
     public function removeArticle(
         ArticleCollection $collection,
-        Article $article
+        AbstractArticle $article
     ): void {
         $item = $collection->findItem($article);
 
@@ -63,11 +63,11 @@ class ArticleCollectionService
      * (`ordered`), among those the public reads; null at either end, and for
      * an article not in it.
      *
-     * @return array{previous: ?Article, next: ?Article}
+     * @return array{previous: ?AbstractArticle, next: ?AbstractArticle}
      */
     public function getNeighbours(
         ArticleCollection $collection,
-        Article $article
+        AbstractArticle $article
     ): array {
         $articles = $collection->getPublishedArticles();
         $index = array_search($article, $articles, true);

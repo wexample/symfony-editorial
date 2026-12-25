@@ -12,9 +12,7 @@ use Wexample\SymfonyContent\Entity\Traits\PublishableEntityTrait;
 use Wexample\SymfonyContent\Entity\Traits\SluggedEntityTrait;
 use Wexample\SymfonyContent\Interface\PublishableEntityInterface;
 use Wexample\SymfonyContent\Interface\SluggedEntityInterface;
-use Wexample\SymfonyEditorial\Helper\PositionHelper;
-use Wexample\SymfonyEditorial\Repository\ArticleRepository;
-use Wexample\SymfonyHelpers\Entity\Interfaces\UserEntityInterface;
+use Wexample\SymfonyEditorial\Interface\ArticleInterface;
 use Wexample\SymfonyMedia\Entity\Media;
 use Wexample\SymfonySeo\Entity\Traits\SeoEntityTrait;
 use Wexample\SymfonySeo\Entity\Traits\SeoImageEntityTrait;
@@ -28,13 +26,24 @@ use Wexample\SymfonyTranslations\Interface\TranslationReadinessInterface;
  * A text a media publishes: its title, the few lines introducing it, its body
  * written in markdown, under a cover. A draft until it has a publication date
  * (PublishableEntityTrait), read at an address of its own (SluggedEntityTrait).
+ *
+ * The application's own article extends it — what it adds of its own beside
+ * —, an entity on `editorial_article` with its byline (ArticleAuthorshipsTrait):
+ *
+ *     #[ORM\Entity(repositoryClass: ArticleRepository::class)]
+ *     #[ORM\Table(name: 'editorial_article')]
+ *     #[ORM\Index(columns: ['date_published'])]
+ *     class Article extends AbstractArticle
+ *     {
+ *         use ArticleAuthorshipsTrait;
+ *     }
+ *
+ * and maps ArticleInterface to it (`doctrine.orm.resolve_target_entities`).
  */
-#[ORM\Entity(repositoryClass: ArticleRepository::class)]
-#[ORM\Table(name: 'editorial_article')]
-#[ORM\Index(columns: ['date_published'])]
+#[ORM\MappedSuperclass]
 #[Translatable(fields: ['title', 'summary', 'body', 'seoTitle', 'seoDescription'])]
 #[TranslatableSlug(field: 'slug', from: 'title')]
-class Article extends AbstractWritingEntity implements PublishableEntityInterface, SeoEntityInterface, SeoImageEntityInterface, SluggedEntityInterface, Stringable, TranslationReadinessInterface
+abstract class AbstractArticle extends AbstractWritingEntity implements ArticleInterface, PublishableEntityInterface, SeoEntityInterface, SeoImageEntityInterface, SluggedEntityInterface, Stringable, TranslationReadinessInterface
 {
     use PublishableEntityTrait;
     use SeoEntityTrait;
@@ -56,12 +65,11 @@ class Article extends AbstractWritingEntity implements PublishableEntityInterfac
     /** @var Collection<int, Tag> */
     #[ORM\ManyToMany(targetEntity: Tag::class)]
     #[ORM\JoinTable(name: 'editorial_article_tag')]
+    // Named, not left to the class declaring them: the application's article
+    // is not this one.
+    #[ORM\JoinColumn(name: 'article_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
+    #[ORM\InverseJoinColumn(name: 'tag_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
     protected Collection $tags;
-
-    /** @var Collection<int, ArticleAuthor> Who signed it, in the order of its byline. */
-    #[ORM\OneToMany(targetEntity: ArticleAuthor::class, mappedBy: 'article', cascade: ['persist'], orphanRemoval: true)]
-    #[ORM\OrderBy(['position' => 'ASC'])]
-    protected Collection $authorships;
 
     public function __construct(
         string $title,
@@ -72,8 +80,11 @@ class Article extends AbstractWritingEntity implements PublishableEntityInterfac
         $this->setTitle($title);
         $this->slug = $slug;
         $this->tags = new ArrayCollection();
-        $this->authorships = new ArrayCollection();
+        $this->initializeAuthorships();
     }
+
+    /** Its byline's list, ArticleAuthorshipsTrait's. */
+    abstract protected function initializeAuthorships(): void;
 
     public function __toString(): string
     {
@@ -144,39 +155,5 @@ class Article extends AbstractWritingEntity implements PublishableEntityInterfac
         $this->tags->removeElement($tag);
 
         return $this;
-    }
-
-    /**
-     * Its byline as kept; ArticleService adds and removes authors.
-     *
-     * @return Collection<int, ArticleAuthor>
-     */
-    public function getAuthorships(): Collection
-    {
-        return $this->authorships;
-    }
-
-    /**
-     * Who signed it, in the order of its byline.
-     *
-     * @return list<UserEntityInterface>
-     */
-    public function getAuthors(): array
-    {
-        return array_map(
-            static fn (ArticleAuthor $authorship): UserEntityInterface => $authorship->getUser(),
-            PositionHelper::inOrder($this->authorships)
-        );
-    }
-
-    public function findAuthorship(UserEntityInterface $user): ?ArticleAuthor
-    {
-        foreach ($this->authorships as $authorship) {
-            if ($authorship->getUser() === $user) {
-                return $authorship;
-            }
-        }
-
-        return null;
     }
 }

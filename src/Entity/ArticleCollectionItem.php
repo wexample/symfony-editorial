@@ -4,6 +4,7 @@ namespace Wexample\SymfonyEditorial\Entity;
 
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Wexample\SymfonyEditorial\Interface\ArticleInterface;
 use Wexample\SymfonyEditorial\Interface\PositionedInterface;
 use Wexample\SymfonyEditorial\Repository\ArticleCollectionItemRepository;
 use Wexample\SymfonyHelpers\Entity\AbstractEntity;
@@ -21,9 +22,9 @@ class ArticleCollectionItem extends AbstractEntity implements PositionedInterfac
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     protected ArticleCollection $collection;
 
-    #[ORM\ManyToOne(targetEntity: Article::class)]
+    #[ORM\ManyToOne(targetEntity: ArticleInterface::class)]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-    protected Article $article;
+    protected AbstractArticle $article;
 
     /** From 1: the episode's number in a series. */
     #[ORM\Column(type: Types::INTEGER)]
@@ -31,7 +32,7 @@ class ArticleCollectionItem extends AbstractEntity implements PositionedInterfac
 
     public function __construct(
         ArticleCollection $collection,
-        Article $article,
+        AbstractArticle $article,
         int $position
     ) {
         parent::__construct();
@@ -46,7 +47,7 @@ class ArticleCollectionItem extends AbstractEntity implements PositionedInterfac
         return $this->collection;
     }
 
-    public function getArticle(): Article
+    public function getArticle(): AbstractArticle
     {
         return $this->article;
     }
