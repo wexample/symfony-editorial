@@ -4,7 +4,7 @@
 
 | Entity | What it is |
 |---|---|
-| `Article` | Something written (symfony-content's `AbstractWritingEntity`: a title, a body in markdown, `dateCreated`, and `dateModified` dated by each save that changes it), with a summary and a cover — and its cover's picture drawn rather than shown, a Zdog scene in js-zdog's schema (`coverScene`, JSON) —; a draft until it has a publication date (`PublishableEntityTrait`), at an address of its own (`SluggedEntityTrait`). |
+| `Article` | Something written (symfony-content's `AbstractWritingEntity`: a title, a body in markdown, `dateCreated`, and `dateModified` dated by each save that changes it), with a summary and a cover; a draft until it has a publication date (`PublishableEntityTrait`), at an address of its own (`SluggedEntityTrait`). |
 | `ArticleAuthor` | Who signed an article, at their place in its byline (`position`, from 1). |
 | `Section` | One of the few subjects a media is organised by, in the order of its menu (`position`), with a description. An article belongs to one at most. |
 | `Tag` | A word articles of any section share, with a description — what a profile's readers will find. Its `family` sets apart those listed on their own — `profile` for the readers an article is written for; null for a plain subject. |

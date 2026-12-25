@@ -49,16 +49,6 @@ class Article extends AbstractWritingEntity implements PublishableEntityInterfac
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     protected ?Media $cover = null;
 
-    /**
-     * Its cover's picture drawn rather than shown: a Zdog scene, as js-zdog's
-     * schema has it (schema/zdog-scene.schema.json); none, the application's
-     * own.
-     *
-     * @var array<string, mixed>|null
-     */
-    #[ORM\Column(type: Types::JSON, nullable: true)]
-    protected ?array $coverScene = null;
-
     #[ORM\ManyToOne(targetEntity: Section::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     protected ?Section $section = null;
@@ -116,20 +106,6 @@ class Article extends AbstractWritingEntity implements PublishableEntityInterfac
     public function setCover(?Media $cover): static
     {
         $this->cover = $cover;
-
-        return $this;
-    }
-
-    /** @return array<string, mixed>|null */
-    public function getCoverScene(): ?array
-    {
-        return $this->coverScene;
-    }
-
-    /** @param array<string, mixed>|null $coverScene */
-    public function setCoverScene(?array $coverScene): static
-    {
-        $this->coverScene = $coverScene;
 
         return $this;
     }
