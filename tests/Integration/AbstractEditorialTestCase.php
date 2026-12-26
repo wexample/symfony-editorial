@@ -7,8 +7,8 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use Wexample\SymfonyEditorial\Tests\Fixtures\App\Entity\Article;
 use Wexample\SymfonyEditorial\Repository\ArticleRepository;
+use Wexample\SymfonyEditorial\Tests\Fixtures\App\Entity\Article;
 
 /**
  * A schema of its own for each test, read on 3 April 2026.

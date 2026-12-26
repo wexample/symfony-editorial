@@ -3,12 +3,12 @@
 namespace Wexample\SymfonyEditorial\Tests\Integration;
 
 use ReflectionClass;
-use Wexample\SymfonyEditorial\Tests\Fixtures\App\Entity\Article;
 use Wexample\SymfonyEditorial\Entity\ArticleCollection;
 use Wexample\SymfonyEditorial\Entity\Newsletter;
 use Wexample\SymfonyEditorial\Entity\Page;
 use Wexample\SymfonyEditorial\Entity\Section;
 use Wexample\SymfonyEditorial\Entity\Tag;
+use Wexample\SymfonyEditorial\Tests\Fixtures\App\Entity\Article;
 use Wexample\SymfonyTranslations\Attribute\Translatable;
 use Wexample\SymfonyTranslations\Attribute\TranslatableSlug;
 
